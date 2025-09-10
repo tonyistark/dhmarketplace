@@ -89,7 +89,7 @@ export default function MyConnectorsPage() {
 
   const getCategoryColor = (category: string) => {
     switch (category) {
-      case "CRM": return "bg-blue-100 text-blue-800";
+      case "Appraisal": return "bg-blue-100 text-blue-800";
       case "Inventory": return "bg-green-100 text-green-800";
       case "Finance": return "bg-purple-100 text-purple-800";
       case "Service": return "bg-orange-100 text-orange-800";
@@ -97,8 +97,8 @@ export default function MyConnectorsPage() {
     }
   };
 
-  const crmConnectors = connectors.filter(c => c.category === "CRM");
-  const totalCrmDownloads = crmConnectors.reduce((sum, c) => sum + c.downloads, 0);
+  const appraisalConnectors = connectors.filter(c => c.category === "Appraisal");
+  const totalAppraisalDownloads = appraisalConnectors.reduce((sum, c) => sum + c.downloads, 0);
 
   if (loading) {
     return (
@@ -163,8 +163,8 @@ export default function MyConnectorsPage() {
           
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription>CRM Connectors</CardDescription>
-              <CardTitle className="text-2xl text-blue-600">{crmConnectors.length}</CardTitle>
+              <CardDescription>Appraisal Connectors</CardDescription>
+              <CardTitle className="text-2xl text-blue-600">{appraisalConnectors.length}</CardTitle>
             </CardHeader>
           </Card>
           
@@ -179,8 +179,8 @@ export default function MyConnectorsPage() {
           
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription>CRM Downloads</CardDescription>
-              <CardTitle className="text-2xl text-blue-600">{totalCrmDownloads}</CardTitle>
+              <CardDescription>Appraisal Downloads</CardDescription>
+              <CardTitle className="text-2xl text-blue-600">{totalAppraisalDownloads}</CardTitle>
             </CardHeader>
           </Card>
           
@@ -194,16 +194,16 @@ export default function MyConnectorsPage() {
           </Card>
         </div>
 
-        {/* CRM Integration Highlight */}
-        {crmConnectors.length > 0 && (
+        {/* Appraisal Integration Highlight */}
+        {appraisalConnectors.length > 0 && (
           <div className="mb-8 p-6 bg-blue-50 border border-blue-200 rounded-lg">
-            <h2 className="text-xl font-semibold mb-2 text-blue-900">🔗 CRM Integration Hub</h2>
+            <h2 className="text-xl font-semibold mb-2 text-blue-900">🔗 Appraisal Integration Hub</h2>
             <p className="text-blue-700 mb-4">
-              You have {crmConnectors.length} CRM connectors with {totalCrmDownloads} total downloads. 
-              Connect your dealership data with leading CRM platforms.
+              You have {appraisalConnectors.length} appraisal connectors with {totalAppraisalDownloads} total downloads. 
+              Connect your dealership data with leading appraisal platforms.
             </p>
             <div className="flex flex-wrap gap-2">
-              {Array.from(new Set(crmConnectors.flatMap(c => c.integrations))).map((integration: string) => (
+              {Array.from(new Set(appraisalConnectors.flatMap(c => c.integrations))).map((integration: string) => (
                 <Badge key={integration} variant="outline" className="bg-white">
                   {integration}
                 </Badge>

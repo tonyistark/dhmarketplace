@@ -2,9 +2,10 @@
 
 import { MarketplaceLayout } from "@/components/marketplace/MarketplaceLayout";
 import { MarketplaceCard } from "@/components/marketplace/MarketplaceCard";
+import { AppInstallModal } from "@/components/marketplace/AppInstallModal";
 import { useSearchAndFilter } from "@/hooks/useSearchAndFilter";
 import { formatRating } from "@/lib/marketplace-utils";
-import { dataService, type App } from "@/lib/data-service";
+import { dataService, type AppType } from "@/lib/data-service";
 import { useState, useEffect } from 'react';
 
 // Mock data for demonstration
@@ -67,8 +68,10 @@ const mockApps = [
 ];
 
 export default function MarketplacePage() {
-  const [apps, setApps] = useState<App[]>([]);
+  const [apps, setApps] = useState<AppType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedApp, setSelectedApp] = useState<AppType | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     const loadApps = async () => {
@@ -94,9 +97,27 @@ export default function MarketplacePage() {
     categories
   } = useSearchAndFilter(apps, ["name", "description"], "category");
 
-  const handleInstall = (appId: number) => {
-    console.log(`Installing app ${appId}`);
-    alert("App installation started! (Demo mode)");
+  const handleInstall = (app: AppType) => {
+    setSelectedApp(app);
+    setIsModalOpen(true);
+  };
+
+  const handleInstallComplete = () => {
+    // Refresh apps list to show updated installation status
+    const loadApps = async () => {
+      try {
+        const data = await dataService.getApps();
+        setApps(data);
+      } catch (error) {
+        console.error('Failed to reload apps:', error);
+      }
+    };
+    loadApps();
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedApp(null);
   };
 
   return (
@@ -119,11 +140,11 @@ export default function MarketplacePage() {
           metadata={[
             { label: "Rating", value: formatRating(app.avg_rating) },
             { label: "Reviews", value: `${app.review_count} reviews` },
-            { label: "Installs", value: `${app.install_count} installs` }
+            { label: "Installs", value: `${app.review_count} installs` }
           ]}
           primaryAction={{
             label: "Install",
-            onClick: () => handleInstall(app.id)
+            onClick: () => handleInstall(app)
           }}
           secondaryAction={{
             label: "Details",
@@ -133,6 +154,13 @@ export default function MarketplacePage() {
           features={app.features}
         />
       ))}
+      
+      <AppInstallModal
+        app={selectedApp}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onInstallComplete={handleInstallComplete}
+      />
     </MarketplaceLayout>
   );
 }

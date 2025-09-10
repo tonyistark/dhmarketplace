@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Header } from "@/components/layout/header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, Clock, AlertCircle, TrendingUp, DollarSign, Car, User, Calendar, Target, Zap, Trophy, Users, Brain, BarChart3, Lightbulb, Star, Award, Crown, Medal } from "lucide-react";
+import { CheckCircle2, Clock, AlertCircle, TrendingUp, DollarSign, Car, User, Calendar, Target, Zap, Trophy, Users, Brain, BarChart3, Lightbulb, Star, Award, Crown, Medal, Settings, ExternalLink, Trash2 } from "lucide-react";
+import { dataService, type InstalledApp } from "@/lib/data-service";
+import { AppUninstallDialog } from "@/components/marketplace/AppUninstallDialog";
 
 // Mock customer data
 const mockCustomer = {
@@ -64,11 +66,11 @@ const calculateDealScore = (customer: any, vehicle: Vehicle | null, dealData: an
   else score += 5;
   
   // Market factors (20% weight)
-  const marketDemand = Math.random() * 20; // Simulated market data
+  const marketDemand = 12; // Simulated market data
   score += marketDemand;
   
   // Time factors (15% weight)
-  const timeBonus = Math.random() * 15; // Simulated urgency factors
+  const timeBonus = 8; // Simulated urgency factors
   score += timeBonus;
   
   return Math.min(100, Math.max(0, Math.round(score)));
@@ -165,17 +167,60 @@ export default function DMSPage() {
     { id: 1, name: "Mike (Finance)", status: "online", avatar: "M" },
     { id: 2, name: "Sarah (Manager)", status: "away", avatar: "S" }
   ]);
+  const [installedApps, setInstalledApps] = useState<InstalledApp[]>([]);
+  const [loadingApps, setLoadingApps] = useState(true);
+  const [isClient, setIsClient] = useState(false);
+  const [uninstallApp, setUninstallApp] = useState<InstalledApp | null>(null);
+  const [isUninstalling, setIsUninstalling] = useState(false);
 
-  const steps = [
+  useEffect(() => {
+    setIsClient(true);
+    const loadInstalledApps = async () => {
+      try {
+        const apps = await dataService.getInstalledApps();
+        setInstalledApps(apps);
+      } catch (error) {
+        console.error('Failed to load installed apps:', error);
+      } finally {
+        setLoadingApps(false);
+      }
+    };
+
+    loadInstalledApps();
+  }, []);
+
+  const handleUninstallApp = async () => {
+    if (!uninstallApp) return;
+    
+    setIsUninstalling(true);
+    try {
+      await dataService.uninstallApp(uninstallApp.id);
+      setInstalledApps(prev => prev.filter(app => app.id !== uninstallApp.id));
+      setUninstallApp(null);
+    } catch (error) {
+      console.error('Failed to uninstall app:', error);
+    } finally {
+      setIsUninstalling(false);
+    }
+  };
+
+  // Check for installed apps (only after client-side hydration)
+  const isRouteOneInstalled = isClient && installedApps.some(app => app.app_name === "Route One" && app.status === "active");
+  const isCapitalOneInstalled = isClient && installedApps.some(app => app.app_name === "Capital One MLP" && app.status === "active");
+
+  const baseSteps = [
     { id: 1, name: "Customer Intake", status: "completed" },
     { id: 2, name: "Vehicle Selection", status: currentStep >= 2 ? "current" : "pending" },
     { id: 3, name: "Trade Appraisal", status: currentStep >= 3 ? "current" : "pending" },
     { id: 4, name: "Financing", status: currentStep >= 4 ? "current" : "pending" },
-    { id: 5, name: "F&I Products", status: currentStep >= 5 ? "current" : "pending" },
-    { id: 6, name: "Deal Structure", status: currentStep >= 6 ? "current" : "pending" },
-    { id: 7, name: "Documentation", status: currentStep >= 7 ? "current" : "pending" },
-    { id: 8, name: "Funding & Delivery", status: currentStep >= 8 ? "current" : "pending" }
+    ...(isCapitalOneInstalled ? [{ id: 5, name: "Multi-lender Platform", status: currentStep >= 5 ? "current" : "pending" }] : []),
+    { id: isCapitalOneInstalled ? 6 : 5, name: "F&I Products", status: currentStep >= (isCapitalOneInstalled ? 6 : 5) ? "current" : "pending" },
+    { id: isCapitalOneInstalled ? 7 : 6, name: "Deal Structure", status: currentStep >= (isCapitalOneInstalled ? 7 : 6) ? "current" : "pending" },
+    { id: isCapitalOneInstalled ? 8 : 7, name: "Documentation", status: currentStep >= (isCapitalOneInstalled ? 8 : 7) ? "current" : "pending" },
+    { id: isCapitalOneInstalled ? 9 : 8, name: "Funding & Delivery", status: currentStep >= (isCapitalOneInstalled ? 9 : 8) ? "current" : "pending" }
   ];
+
+  const steps = baseSteps;
 
   const calculatePayment = () => {
     if (!selectedVehicle) return 0;
@@ -344,17 +389,18 @@ export default function DMSPage() {
           </div>
         </div>
 
+
         {/* Enhanced Progress Steps */}
         <div className="mb-10">
           <div className="dms-card-premium p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-xl font-semibold mb-1">Sales Process</h2>
-                <p className="text-sm text-muted-foreground">Step {currentStep} of 8 - {steps.find(s => s.id === currentStep)?.name}</p>
+                <p className="text-sm text-muted-foreground">Step {currentStep} of {steps.length} - {steps.find(s => s.id === currentStep)?.name}</p>
               </div>
               <div className="flex items-center gap-2">
-                <Progress value={(currentStep / 8) * 100} className="w-24" />
-                <span className="text-sm font-medium">{Math.round((currentStep / 8) * 100)}%</span>
+                <Progress value={(currentStep / steps.length) * 100} className="w-24" />
+                <span className="text-sm font-medium">{Math.round((currentStep / steps.length) * 100)}%</span>
               </div>
             </div>
             
@@ -554,14 +600,23 @@ export default function DMSPage() {
 
             {/* Enhanced Financing Calculator */}
             {currentStep >= 4 && (
-              <div className="dms-card-premium p-6">
+              <div className={`${isRouteOneInstalled ? 'dms-card-premium border-2 border-blue-300 bg-blue-50/50' : 'dms-card-premium'} p-6`}>
                 <div className="section-header">
                   <div className="section-icon">
                     <DollarSign className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold">Financing Calculator</h3>
-                    <p className="text-sm text-muted-foreground">Configure loan terms and calculate payments</p>
+                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                      Financing Calculator
+                      {isRouteOneInstalled && (
+                        <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-blue-700 text-white rounded-md">
+                          Powered by Route One Pro
+                        </span>
+                      )}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {isRouteOneInstalled ? 'Advanced financing solutions with real-time credit analysis and deal structuring' : 'Configure loan terms and calculate payments'}
+                    </p>
                   </div>
                 </div>
                 
@@ -573,52 +628,105 @@ export default function DMSPage() {
                         <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input 
                           type="number" 
-                          className="pl-10 focus-ring"
+                          placeholder="5000"
+                          className="pl-10"
                           value={dealData.downPayment}
-                          onChange={(e) => setDealData({...dealData, downPayment: parseInt(e.target.value) || 0})}
+                          onChange={(e) => setDealData({...dealData, downPayment: parseInt(e.target.value)})}
                         />
                       </div>
+                      {isRouteOneInstalled && (
+                        <p className="text-xs text-blue-600 mt-1">
+                          💡 Route One suggests: Optimal down payment is ${Math.round((selectedVehicle?.price || 0) * 0.15).toLocaleString()}
+                        </p>
+                      )}
                     </div>
                     
                     <div>
-                      <label className="field-label">Trade Value</label>
+                      <label className="field-label">APR (%)</label>
                       <div className="relative">
-                        <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input 
                           type="number" 
-                          className="pl-10 focus-ring"
-                          value={dealData.tradeValue}
-                          onChange={(e) => setDealData({...dealData, tradeValue: parseInt(e.target.value) || 0})}
+                          step="0.01"
+                          placeholder="4.5"
+                          value={dealData.apr}
+                          onChange={(e) => setDealData({...dealData, apr: parseFloat(e.target.value)})}
                         />
+                        {isRouteOneInstalled && (
+                          <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
+                            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                              Best Rate: 3.2%
+                            </span>
+                          </div>
+                        )}
                       </div>
+                      {isRouteOneInstalled && (
+                        <p className="text-xs text-blue-600 mt-1">
+                          ✅ Real-time credit analysis active
+                        </p>
+                      )}
                     </div>
+                    
+                    <div>
+                      <label className="field-label">Term (months)</label>
+                      <select 
+                        className="w-full p-2 border rounded-lg"
+                        value={dealData.financeTerm}
+                        onChange={(e) => setDealData({...dealData, financeTerm: parseInt(e.target.value)})}
+                      >
+                        <option value={36}>36 months</option>
+                        <option value={48}>48 months</option>
+                        <option value={60}>60 months</option>
+                        <option value={72}>72 months</option>
+                        {isRouteOneInstalled && <option value={84}>84 months (Route One Extended)</option>}
+                      </select>
+                      {isRouteOneInstalled && (
+                        <p className="text-xs text-blue-600 mt-1">
+                          🎯 Route One recommends: 60 months for optimal payment-to-value ratio
+                        </p>
+                      )}
+                    </div>
+
+                    {isRouteOneInstalled && (
+                      <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                        <h4 className="text-sm font-semibold text-blue-800 mb-2">Route One Credit Insights</h4>
+                        <div className="space-y-1 text-xs">
+                          <div className="flex justify-between">
+                            <span>Credit Score Impact:</span>
+                            <span className="text-slate-700 font-medium">+12 points potential</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Approval Confidence:</span>
+                            <span className="text-slate-700 font-medium">98.5%</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Rate Lock Available:</span>
+                            <span className="text-slate-700 font-medium">30 days</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                   
                   <div className="space-y-4">
-                    <div>
-                      <label className="field-label">Finance Term</label>
-                      <div className="flex gap-2">
-                        <Input 
-                          type="number" 
-                          className="focus-ring"
-                          value={dealData.financeTerm}
-                          onChange={(e) => setDealData({...dealData, financeTerm: parseInt(e.target.value) || 60})}
-                        />
-                        <span className="flex items-center text-sm text-muted-foreground">months</span>
-                      </div>
-                    </div>
-                    
-                    <div>
-                      <label className="field-label">APR</label>
-                      <div className="flex gap-2">
-                        <Input 
-                          type="number" 
-                          step="0.1"
-                          className="focus-ring"
-                          value={dealData.apr}
-                          onChange={(e) => setDealData({...dealData, apr: parseFloat(e.target.value) || 0})}
-                        />
-                        <span className="flex items-center text-sm text-muted-foreground">%</span>
+                    <div className="p-4 bg-gradient-to-br from-primary/5 to-blue-500/5 rounded-lg border">
+                      <h4 className="font-semibold mb-3">Loan Summary</h4>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span>Vehicle Price:</span>
+                          <span>${selectedVehicle?.price.toLocaleString() || 0}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Down Payment:</span>
+                          <span>-${dealData.downPayment.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Trade Value:</span>
+                          <span>-${dealData.tradeValue.toLocaleString()}</span>
+                        </div>
+                        <div className="border-t pt-2 flex justify-between font-semibold">
+                          <span>Amount Financed:</span>
+                          <span>${((selectedVehicle?.price || 0) - dealData.downPayment - dealData.tradeValue).toLocaleString()}</span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -660,8 +768,71 @@ export default function DMSPage() {
               </div>
             )}
 
+            {/* Multi-lender Platform - Capital One Integration */}
+            {isCapitalOneInstalled && currentStep >= 5 && (
+              <div className="dms-card-premium p-6 border-2 border-red-500">
+                <div className="section-header">
+                  <div className="section-icon">
+                    <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center">
+                      <span className="text-white font-bold text-sm">C1</span>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                      Multi-lender Platform
+                      <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-red-600 text-white rounded-full">
+                        Capital One MLP
+                      </span>
+                    </h3>
+                    <p className="text-sm text-muted-foreground">Access multiple lenders and competitive rates in real-time</p>
+                  </div>
+                </div>
+                
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                      <h4 className="font-semibold text-red-800 mb-2">Available Lenders</h4>
+                      <div className="space-y-2">
+                        {["Capital One Auto Finance", "Ally Financial", "Wells Fargo Auto", "Chase Auto Finance", "Bank of America"].map((lender, index) => (
+                          <div key={index} className="flex items-center justify-between p-2 bg-white rounded border">
+                            <span className="text-sm font-medium">{lender}</span>
+                            <span className="text-xs text-green-600 font-semibold">
+                              {(3.5 + (index * 0.3)).toFixed(2)}% APR
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div className="p-4 bg-gradient-to-br from-red-50 to-red-100 border border-red-200 rounded-lg">
+                      <h4 className="font-semibold text-red-800 mb-3">Best Rate Match</h4>
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm">Recommended Lender:</span>
+                          <span className="font-semibold text-red-700">Capital One Auto</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm">Best APR:</span>
+                          <span className="font-semibold text-green-600">3.49%</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm">Approval Probability:</span>
+                          <span className="font-semibold text-green-600">96%</span>
+                        </div>
+                        <button className="w-full mt-3 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">
+                          Submit Application
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* F&I Products */}
-            {currentStep >= 5 && (
+            {currentStep >= (isCapitalOneInstalled ? 6 : 5) && (
               <Card>
                 <CardHeader>
                   <CardTitle>F&I Products</CardTitle>
@@ -712,7 +883,7 @@ export default function DMSPage() {
             )}
 
             {/* Enhanced Documentation */}
-            {currentStep >= 7 && (
+            {currentStep >= (isCapitalOneInstalled ? 8 : 7) && (
               <div className="dms-card-premium p-6">
                 <div className="section-header">
                   <div className="section-icon">
@@ -1099,6 +1270,83 @@ export default function DMSPage() {
               </div>
             </div>
 
+            {/* Installed Apps Section */}
+            <div className="dms-card p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold">Installed Apps</h3>
+                <Button variant="outline" size="sm" asChild>
+                  <a href="/marketplace">
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    Browse More
+                  </a>
+                </Button>
+              </div>
+              
+              {loadingApps ? (
+                <div className="flex items-center justify-center py-4">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+                </div>
+              ) : installedApps.length > 0 ? (
+                <div className="space-y-3">
+                  {installedApps.map((app) => (
+                    <div key={app.id} className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                        <div>
+                          <span className="text-sm font-medium">{app.app_name}</span>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge 
+                              variant={app.status === 'active' ? 'default' : app.status === 'configuring' ? 'secondary' : 'outline'}
+                              className="text-xs h-4"
+                            >
+                              {app.status === 'active' ? (
+                                <>
+                                  <CheckCircle2 className="w-2 h-2 mr-1" />
+                                  Active
+                                </>
+                              ) : app.status === 'configuring' ? (
+                                <>
+                                  <Settings className="w-2 h-2 mr-1" />
+                                  Configuring
+                                </>
+                              ) : (
+                                <>
+                                  <Clock className="w-2 h-2 mr-1" />
+                                  Inactive
+                                </>
+                              )}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button size="sm" variant="ghost" className="h-6 px-2 text-xs">
+                          Configure
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          onClick={() => setUninstallApp(app)}
+                          className="h-6 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-4">
+                  <p className="text-sm text-muted-foreground mb-2">
+                    No apps installed
+                  </p>
+                  <Button size="sm" asChild>
+                    <a href="/marketplace">Browse Marketplace</a>
+                  </Button>
+                </div>
+              )}
+            </div>
+
           </div>
         </div>
 
@@ -1119,6 +1367,15 @@ export default function DMSPage() {
           </Button>
         </div>
       </div>
+
+      {/* Uninstall Dialog */}
+      <AppUninstallDialog
+        app={uninstallApp}
+        isOpen={!!uninstallApp}
+        onClose={() => setUninstallApp(null)}
+        onConfirm={handleUninstallApp}
+        isLoading={isUninstalling}
+      />
     </div>
   );
 }

@@ -79,13 +79,61 @@ export interface UserType {
   subscription_tier: string;
 }
 
+export interface InstalledApp {
+  id: number;
+  app_id: number;
+  app_name: string;
+  installed_at: string;
+  status: 'active' | 'inactive' | 'configuring';
+  configuration?: any;
+}
+
 // Mock data - cast to proper types
+let installedAppsData: InstalledApp[] = [
+  {
+    id: 1,
+    app_id: 3,
+    app_name: "Route One",
+    status: "active",
+    installed_at: "2024-01-15T10:30:00Z",
+    configuration: {
+      apiKey: "ro_test_key_123",
+      dealerId: "DEALER001",
+      tier: "premium"
+    }
+  },
+  {
+    id: 2,
+    app_id: 1,
+    app_name: "Apex",
+    status: "active",
+    installed_at: "2024-01-20T14:15:00Z",
+    configuration: {
+      apiKey: "apex_key_456",
+      dealerId: "DEALER001"
+    }
+  },
+  {
+    id: 3,
+    app_id: 2,
+    app_name: "Capital One MLP",
+    status: "active",
+    installed_at: "2024-01-25T09:45:00Z",
+    configuration: {
+      clientId: "cap1_client_789",
+      clientSecret: "cap1_secret_xyz",
+      environment: "production",
+      webhookUrl: "https://dealer.com/webhook",
+      riskThreshold: 75
+    }
+  }
+];
 const appsData: AppType[] = [
   {
     "id": 1,
-    "name": "DealerSync Pro",
+    "name": "Apex",
     "description": "Complete inventory management and customer relationship platform for automotive dealers",
-    "category": "DMS",
+    "category": "Inventory",
     "vendor_name": "AutoTech Solutions",
     "price_monthly": 299.99,
     "avg_rating": 4.8,
@@ -100,9 +148,9 @@ const appsData: AppType[] = [
   },
   {
     "id": 2,
-    "name": "CRM Cloud",
+    "name": "Capital One MLP",
     "description": "Customer Relationship Management for automotive dealers",
-    "category": "CRM",
+    "category": "Appraisal",
     "vendor_name": "AutoSoft Systems",
     "price_monthly": 199.99,
     "avg_rating": 4.2,
@@ -114,6 +162,23 @@ const appsData: AppType[] = [
     "updated_at": "2024-01-18T00:00:00Z",
     "is_featured": false,
     "status": "active"
+  },
+  {
+    "id": 3,
+    "name": "Route One",
+    "description": "Advanced financing solutions with real-time credit analysis and deal structuring for automotive dealers",
+    "category": "Financing",
+    "vendor_name": "Route One Solutions",
+    "price_monthly": 349.99,
+    "avg_rating": 4.8,
+    "review_count": 189,
+    "downloads": 2156,
+    "logo_url": "/images/apps/route-one.png",
+    "features": ["Real-time Credit Analysis", "Advanced Financing Options", "Deal Structuring", "Rate Optimization", "Extended Terms"],
+    "created_at": "2024-01-12T00:00:00Z",
+    "updated_at": "2024-01-22T00:00:00Z",
+    "is_featured": true,
+    "status": "active"
   }
 ];
 
@@ -123,7 +188,7 @@ const connectorsData: ConnectorType[] = [
     "name": "DMS-CRM Integration Bridge",
     "description": "Seamlessly sync customer data between your DMS and CRM systems with real-time updates",
     "type": "rest-api",
-    "category": "CRM",
+    "category": "Appraisal",
     "creator_name": "AutoTech Solutions",
     "downloads": 245,
     "avg_rating": 4.8,
@@ -146,7 +211,7 @@ const myConnectorsData: MyConnectorType[] = [
     "downloads": 45,
     "created_at": "2024-01-15",
     "status": "published",
-    "category": "CRM",
+    "category": "Appraisal",
     "integrations": ["Salesforce", "HubSpot", "Reynolds & Reynolds"]
   },
   {
@@ -158,7 +223,7 @@ const myConnectorsData: MyConnectorType[] = [
     "downloads": 32,
     "created_at": "2024-01-10",
     "status": "published",
-    "category": "CRM",
+    "category": "Appraisal",
     "integrations": ["Pipedrive", "Zoho CRM", "Microsoft Dynamics"]
   },
   {
@@ -170,7 +235,7 @@ const myConnectorsData: MyConnectorType[] = [
     "downloads": 0,
     "created_at": "2024-01-05",
     "status": "draft",
-    "category": "CRM",
+    "category": "Appraisal",
     "integrations": ["ServiceTitan", "AutoVitals", "Tekion"]
   },
   {
@@ -182,7 +247,7 @@ const myConnectorsData: MyConnectorType[] = [
     "downloads": 0,
     "created_at": "2024-01-02",
     "status": "testing",
-    "category": "CRM",
+    "category": "Appraisal",
     "integrations": ["Salesforce", "HubSpot", "Pipedrive", "Zoho CRM"]
   },
   {
@@ -325,9 +390,47 @@ class DataService {
     return this.dataProducts.filter(product => product.is_featured);
   }
 
-  // Users
+  // User methods
   async getUsers(): Promise<UserType[]> {
-    return this.users;
+    return [...usersData];
+  }
+
+  // Installed Apps methods
+  async getInstalledApps(): Promise<InstalledApp[]> {
+    return [...installedAppsData];
+  }
+
+  async installApp(appId: number, configuration?: any): Promise<InstalledApp> {
+    const app = appsData.find(a => a.id === appId);
+    if (!app) throw new Error('App not found');
+    
+    const installedApp: InstalledApp = {
+      id: Date.now(),
+      app_id: appId,
+      app_name: app.name,
+      // dealer_id removed as it's not in InstalledApp interface
+      installed_at: new Date().toISOString(),
+      status: configuration ? 'active' : 'configuring',
+      configuration
+    };
+    
+    installedAppsData.push(installedApp);
+    return installedApp;
+  }
+
+  async updateAppConfiguration(installedAppId: number, configuration: any): Promise<InstalledApp> {
+    const app = installedAppsData.find((a: InstalledApp) => a.id === installedAppId);
+    if (!app) throw new Error('Installed app not found');
+    
+    app.configuration = configuration;
+    app.status = 'active';
+    return app;
+  }
+
+  async uninstallApp(installedAppId: number): Promise<void> {
+    const index = installedAppsData.findIndex(a => a.id === installedAppId);
+    if (index === -1) throw new Error('Installed app not found');
+    installedAppsData.splice(index, 1);
   }
 
   async getUser(id: number): Promise<UserType | null> {
