@@ -1,0 +1,370 @@
+// Types
+export interface AppType {
+  id: number;
+  name: string;
+  description: string;
+  category: string;
+  vendor_name: string;
+  price_monthly: number;
+  avg_rating: number;
+  review_count: number;
+  downloads: number;
+  logo_url: string;
+  features: string[];
+  created_at: string;
+  updated_at: string;
+  is_featured: boolean;
+  status: string;
+}
+
+export interface ConnectorType {
+  id: number;
+  name: string;
+  description: string;
+  type: string;
+  category: string;
+  creator_name: string;
+  downloads: number;
+  avg_rating: number;
+  review_count: number;
+  created_at: string;
+  updated_at: string;
+  is_public: boolean;
+  integrations: string[];
+  status: string;
+}
+
+export interface MyConnectorType {
+  id: number;
+  name: string;
+  description: string;
+  type: string;
+  is_public: boolean;
+  downloads: number;
+  created_at: string;
+  status: string;
+  category: string;
+  integrations: string[];
+}
+
+export interface DataProductType {
+  id: number;
+  name: string;
+  description: string;
+  category: string;
+  provider_name: string;
+  price_monthly: number;
+  avg_rating: number;
+  review_count: number;
+  subscribers: number;
+  data_points: number;
+  update_frequency: string;
+  created_at: string;
+  updated_at: string;
+  is_featured: boolean;
+  status: string;
+  sample_data: Record<string, number>;
+}
+
+export interface UserType {
+  id: number;
+  email: string;
+  name: string;
+  role: string;
+  dealership?: string;
+  company?: string;
+  created_at: string;
+  last_login: string;
+  status: string;
+  subscription_tier: string;
+}
+
+// Mock data - cast to proper types
+const appsData: AppType[] = [
+  {
+    "id": 1,
+    "name": "DealerSync Pro",
+    "description": "Complete inventory management and customer relationship platform for automotive dealers",
+    "category": "DMS",
+    "vendor_name": "AutoTech Solutions",
+    "price_monthly": 299.99,
+    "avg_rating": 4.8,
+    "review_count": 156,
+    "downloads": 2847,
+    "logo_url": "/images/apps/dealersync-pro.png",
+    "features": ["Inventory Management", "Customer CRM", "Sales Analytics", "Service Scheduling"],
+    "created_at": "2024-01-15T00:00:00Z",
+    "updated_at": "2024-01-20T00:00:00Z",
+    "is_featured": true,
+    "status": "active"
+  },
+  {
+    "id": 2,
+    "name": "CRM Cloud",
+    "description": "Customer Relationship Management for automotive dealers",
+    "category": "CRM",
+    "vendor_name": "AutoSoft Systems",
+    "price_monthly": 199.99,
+    "avg_rating": 4.2,
+    "review_count": 89,
+    "downloads": 1523,
+    "logo_url": "/images/apps/crm-cloud.png",
+    "features": ["Lead Management", "Customer Tracking", "Sales Pipeline", "Email Integration"],
+    "created_at": "2024-01-10T00:00:00Z",
+    "updated_at": "2024-01-18T00:00:00Z",
+    "is_featured": false,
+    "status": "active"
+  }
+];
+
+const connectorsData: ConnectorType[] = [
+  {
+    "id": 1,
+    "name": "DMS-CRM Integration Bridge",
+    "description": "Seamlessly sync customer data between your DMS and CRM systems with real-time updates",
+    "type": "rest-api",
+    "category": "CRM",
+    "creator_name": "AutoTech Solutions",
+    "downloads": 245,
+    "avg_rating": 4.8,
+    "review_count": 23,
+    "created_at": "2024-01-15T00:00:00Z",
+    "updated_at": "2024-01-20T00:00:00Z",
+    "is_public": true,
+    "integrations": ["Salesforce", "HubSpot", "Reynolds & Reynolds"],
+    "status": "active"
+  }
+];
+
+const myConnectorsData: MyConnectorType[] = [
+  {
+    "id": 1,
+    "name": "DMS-CRM Integration Bridge",
+    "description": "Seamlessly sync customer data between your DMS and CRM systems with real-time updates",
+    "type": "rest-api",
+    "is_public": true,
+    "downloads": 45,
+    "created_at": "2024-01-15",
+    "status": "published",
+    "category": "CRM",
+    "integrations": ["Salesforce", "HubSpot", "Reynolds & Reynolds"]
+  },
+  {
+    "id": 2,
+    "name": "CRM Lead Automation",
+    "description": "Automatically create and assign leads in your CRM from website inquiries and phone calls",
+    "type": "webhook",
+    "is_public": true,
+    "downloads": 32,
+    "created_at": "2024-01-10",
+    "status": "published",
+    "category": "CRM",
+    "integrations": ["Pipedrive", "Zoho CRM", "Microsoft Dynamics"]
+  },
+  {
+    "id": 3,
+    "name": "Service CRM Connector",
+    "description": "Connect service appointments and customer history between DMS and CRM platforms",
+    "type": "database",
+    "is_public": false,
+    "downloads": 0,
+    "created_at": "2024-01-05",
+    "status": "draft",
+    "category": "CRM",
+    "integrations": ["ServiceTitan", "AutoVitals", "Tekion"]
+  },
+  {
+    "id": 4,
+    "name": "Multi-CRM Data Sync",
+    "description": "Advanced connector for syncing customer data across multiple CRM systems simultaneously",
+    "type": "rest-api",
+    "is_public": false,
+    "downloads": 0,
+    "created_at": "2024-01-02",
+    "status": "testing",
+    "category": "CRM",
+    "integrations": ["Salesforce", "HubSpot", "Pipedrive", "Zoho CRM"]
+  },
+  {
+    "id": 5,
+    "name": "Inventory Feed Processor",
+    "description": "Processes and formats inventory data for third-party listing sites",
+    "type": "webhook",
+    "is_public": false,
+    "downloads": 0,
+    "created_at": "2024-01-08",
+    "status": "draft",
+    "category": "Inventory",
+    "integrations": ["AutoTrader", "Cars.com", "CarGurus"]
+  }
+];
+
+const dataProductsData: DataProductType[] = [
+  {
+    "id": 1,
+    "name": "Vehicle Market Analytics",
+    "description": "Comprehensive market data and pricing analytics for automotive inventory management",
+    "category": "Market Data",
+    "provider_name": "AutoData Corp",
+    "price_monthly": 499.99,
+    "avg_rating": 4.9,
+    "review_count": 87,
+    "subscribers": 1234,
+    "data_points": 50000000,
+    "update_frequency": "Real-time",
+    "created_at": "2024-01-15T00:00:00Z",
+    "updated_at": "2024-01-20T00:00:00Z",
+    "is_featured": true,
+    "status": "active",
+    "sample_data": {
+      "vehicle_valuations": 15000000,
+      "market_trends": 2500000,
+      "pricing_history": 8000000
+    }
+  }
+];
+
+const usersData: UserType[] = [
+  {
+    "id": 1,
+    "email": "john.doe@metroauto.com",
+    "name": "John Doe",
+    "role": "dealer_admin",
+    "dealership": "Metro Auto Sales",
+    "created_at": "2024-01-01T00:00:00Z",
+    "last_login": "2024-01-22T10:30:00Z",
+    "status": "active",
+    "subscription_tier": "premium"
+  }
+];
+
+// Data Service Class
+class DataService {
+  private apps: AppType[] = appsData;
+  private connectors: ConnectorType[] = connectorsData;
+  private dataProducts: DataProductType[] = dataProductsData;
+  private myConnectors: MyConnectorType[] = myConnectorsData;
+  private users: UserType[] = usersData;
+
+  // Apps
+  async getApps(): Promise<AppType[]> {
+    return this.apps;
+  }
+
+  async getApp(id: number): Promise<AppType | null> {
+    return this.apps.find(app => app.id === id) || null;
+  }
+
+  async getAppsByCategory(category: string): Promise<AppType[]> {
+    return this.apps.filter(app => app.category === category);
+  }
+
+  async getFeaturedApps(): Promise<AppType[]> {
+    return this.apps.filter(app => app.is_featured);
+  }
+
+  // Connectors
+  async getConnectors(): Promise<ConnectorType[]> {
+    return this.connectors;
+  }
+
+  async getConnector(id: number): Promise<ConnectorType | null> {
+    return this.connectors.find(connector => connector.id === id) || null;
+  }
+
+  async getConnectorsByCategory(category: string): Promise<ConnectorType[]> {
+    return this.connectors.filter(connector => connector.category === category);
+  }
+
+  // My Connectors
+  async getMyConnectors(): Promise<MyConnectorType[]> {
+    return [...this.myConnectors];
+  }
+
+  async getMyConnector(id: number): Promise<MyConnectorType | null> {
+    return this.myConnectors.find(connector => connector.id === id) || null;
+  }
+
+  async updateMyConnector(id: number, updates: Partial<MyConnectorType>): Promise<MyConnectorType | null> {
+    const index = this.myConnectors.findIndex(connector => connector.id === id);
+    if (index === -1) return null;
+    
+    this.myConnectors[index] = { ...this.myConnectors[index], ...updates } as MyConnectorType;
+    return this.myConnectors[index];
+  }
+
+  async deleteMyConnector(id: number): Promise<boolean> {
+    const index = this.myConnectors.findIndex(connector => connector.id === id);
+    if (index === -1) return false;
+    
+    this.myConnectors.splice(index, 1);
+    return true;
+  }
+
+  async createMyConnector(connector: Omit<MyConnectorType, 'id'>): Promise<MyConnectorType> {
+    const newId = Math.max(...this.myConnectors.map(c => c.id)) + 1;
+    const newConnector: MyConnectorType = { id: newId, ...connector };
+    this.myConnectors.push(newConnector);
+    return newConnector;
+  }
+
+  // Data Products
+  async getDataProducts(): Promise<DataProductType[]> {
+    return this.dataProducts;
+  }
+
+  async getDataProduct(id: number): Promise<DataProductType | null> {
+    return this.dataProducts.find(product => product.id === id) || null;
+  }
+
+  async getDataProductsByCategory(category: string): Promise<DataProductType[]> {
+    return this.dataProducts.filter(product => product.category === category);
+  }
+
+  async getFeaturedDataProducts(): Promise<DataProductType[]> {
+    return this.dataProducts.filter(product => product.is_featured);
+  }
+
+  // Users
+  async getUsers(): Promise<UserType[]> {
+    return this.users;
+  }
+
+  async getUser(id: number): Promise<UserType | null> {
+    return this.users.find(user => user.id === id) || null;
+  }
+
+  async getCurrentUser(): Promise<UserType | null> {
+    // Return the first user as the "current" user for demo purposes
+    return this.users[0] || null;
+  }
+
+  // Dashboard Stats
+  async getDashboardStats() {
+    const currentUser = await this.getCurrentUser();
+    if (!currentUser) return null;
+
+    return {
+      totalApps: this.apps.length,
+      installedApps: 3, // Mock installed count
+      totalConnectors: this.connectors.length,
+      myConnectors: this.myConnectors.length,
+      totalDataProducts: this.dataProducts.length,
+      subscribedDataProducts: 2, // Mock subscribed count
+      totalDownloads: this.myConnectors.reduce((sum, c) => sum + c.downloads, 0),
+      monthlyRevenue: 1250.00 // Mock revenue
+    };
+  }
+}
+
+// Export singleton instance
+export const dataService = new DataService();
+
+// Export types for use in components
+export type { 
+  AppType as App, 
+  ConnectorType as Connector, 
+  MyConnectorType as MyConnector, 
+  DataProductType as DataProduct, 
+  UserType as User 
+};

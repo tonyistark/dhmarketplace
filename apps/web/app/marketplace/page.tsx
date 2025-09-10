@@ -4,6 +4,8 @@ import { MarketplaceLayout } from "@/components/marketplace/MarketplaceLayout";
 import { MarketplaceCard } from "@/components/marketplace/MarketplaceCard";
 import { useSearchAndFilter } from "@/hooks/useSearchAndFilter";
 import { formatRating } from "@/lib/marketplace-utils";
+import { dataService, type App } from "@/lib/data-service";
+import { useState, useEffect } from 'react';
 
 // Mock data for demonstration
 const mockApps = [
@@ -65,6 +67,24 @@ const mockApps = [
 ];
 
 export default function MarketplacePage() {
+  const [apps, setApps] = useState<App[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadApps = async () => {
+      try {
+        const data = await dataService.getApps();
+        setApps(data);
+      } catch (error) {
+        console.error('Failed to load apps:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadApps();
+  }, []);
+
   const {
     searchQuery,
     setSearchQuery,
@@ -72,7 +92,7 @@ export default function MarketplacePage() {
     setSelectedCategory,
     filteredItems,
     categories
-  } = useSearchAndFilter(mockApps, ["name", "description"], "category");
+  } = useSearchAndFilter(apps, ["name", "description"], "category");
 
   const handleInstall = (appId: number) => {
     console.log(`Installing app ${appId}`);

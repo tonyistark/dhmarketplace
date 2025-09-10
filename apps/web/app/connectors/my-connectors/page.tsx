@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchAndFilter } from "@/hooks/useSearchAndFilter";
 import { Header } from "@/components/layout/header";
@@ -8,73 +8,26 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-
-// Mock data for user's connectors with CRM integrations
-const mockMyConnectors = [
-  {
-    id: 1,
-    name: "DMS-CRM Integration Bridge",
-    description: "Seamlessly sync customer data between your DMS and CRM systems with real-time updates",
-    type: "rest-api",
-    is_public: true,
-    downloads: 45,
-    created_at: "2024-01-15",
-    status: "published",
-    category: "CRM",
-    integrations: ["Salesforce", "HubSpot", "Reynolds & Reynolds"]
-  },
-  {
-    id: 2,
-    name: "CRM Lead Automation",
-    description: "Automatically create and assign leads in your CRM from website inquiries and phone calls",
-    type: "webhook",
-    is_public: true,
-    downloads: 32,
-    created_at: "2024-01-10",
-    status: "published",
-    category: "CRM",
-    integrations: ["Pipedrive", "Zoho CRM", "Microsoft Dynamics"]
-  },
-  {
-    id: 3,
-    name: "Service CRM Connector",
-    description: "Connect service appointments and customer history between DMS and CRM platforms",
-    type: "database",
-    is_public: false,
-    downloads: 0,
-    created_at: "2024-01-05",
-    status: "draft",
-    category: "CRM",
-    integrations: ["ServiceTitan", "AutoVitals", "Tekion"]
-  },
-  {
-    id: 4,
-    name: "Multi-CRM Data Sync",
-    description: "Advanced connector for syncing customer data across multiple CRM systems simultaneously",
-    type: "rest-api",
-    is_public: false,
-    downloads: 0,
-    created_at: "2024-01-02",
-    status: "testing",
-    category: "CRM",
-    integrations: ["Salesforce", "HubSpot", "Pipedrive", "Zoho CRM"]
-  },
-  {
-    id: 5,
-    name: "Inventory Feed Processor",
-    description: "Processes and formats inventory data for third-party listing sites",
-    type: "webhook",
-    is_public: false,
-    downloads: 0,
-    created_at: "2024-01-08",
-    status: "draft",
-    category: "Inventory",
-    integrations: ["AutoTrader", "Cars.com", "CarGurus"]
-  }
-];
+import { dataService, type MyConnector } from "@/lib/data-service";
 
 export default function MyConnectorsPage() {
-  const [connectors, setConnectors] = useState(mockMyConnectors);
+  const [connectors, setConnectors] = useState<MyConnector[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadConnectors = async () => {
+      try {
+        const data = await dataService.getMyConnectors();
+        setConnectors(data);
+      } catch (error) {
+        console.error('Failed to load connectors:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadConnectors();
+  }, []);
   
   const {
     searchQuery,
@@ -82,28 +35,46 @@ export default function MyConnectorsPage() {
     filteredItems: filteredConnectors
   } = useSearchAndFilter(connectors, ["name", "description", "category"]);
 
-  const handlePublish = (connectorId: number) => {
-    setConnectors(prev => prev.map(connector => 
-      connector.id === connectorId 
-        ? { ...connector, status: "published", is_public: true }
-        : connector
-    ));
-    alert("Connector published successfully!");
+  const handlePublish = async (connectorId: number) => {
+    try {
+      await dataService.updateMyConnector(connectorId, { status: "published", is_public: true });
+      setConnectors(prev => prev.map(connector => 
+        connector.id === connectorId 
+          ? { ...connector, status: "published", is_public: true }
+          : connector
+      ));
+      alert("Connector published successfully!");
+    } catch (error) {
+      console.error('Failed to publish connector:', error);
+      alert("Failed to publish connector. Please try again.");
+    }
   };
 
-  const handleUnpublish = (connectorId: number) => {
-    setConnectors(prev => prev.map(connector => 
-      connector.id === connectorId 
-        ? { ...connector, status: "draft", is_public: false }
-        : connector
-    ));
-    alert("Connector unpublished successfully!");
+  const handleUnpublish = async (connectorId: number) => {
+    try {
+      await dataService.updateMyConnector(connectorId, { status: "draft", is_public: false });
+      setConnectors(prev => prev.map(connector => 
+        connector.id === connectorId 
+          ? { ...connector, status: "draft", is_public: false }
+          : connector
+      ));
+      alert("Connector unpublished successfully!");
+    } catch (error) {
+      console.error('Failed to unpublish connector:', error);
+      alert("Failed to unpublish connector. Please try again.");
+    }
   };
 
-  const handleDelete = (connectorId: number) => {
+  const handleDelete = async (connectorId: number) => {
     if (confirm("Are you sure you want to delete this connector?")) {
-      setConnectors(prev => prev.filter(connector => connector.id !== connectorId));
-      alert("Connector deleted successfully!");
+      try {
+        await dataService.deleteMyConnector(connectorId);
+        setConnectors(prev => prev.filter(connector => connector.id !== connectorId));
+        alert("Connector deleted successfully!");
+      } catch (error) {
+        console.error('Failed to delete connector:', error);
+        alert("Failed to delete connector. Please try again.");
+      }
     }
   };
 
@@ -128,6 +99,22 @@ export default function MyConnectorsPage() {
 
   const crmConnectors = connectors.filter(c => c.category === "CRM");
   const totalCrmDownloads = crmConnectors.reduce((sum, c) => sum + c.downloads, 0);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container px-4 py-8 mx-auto">
+          <div className="flex items-center justify-center py-12">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+              <p className="text-muted-foreground">Loading your connectors...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -216,7 +203,7 @@ export default function MyConnectorsPage() {
               Connect your dealership data with leading CRM platforms.
             </p>
             <div className="flex flex-wrap gap-2">
-              {Array.from(new Set(crmConnectors.flatMap(c => c.integrations))).map(integration => (
+              {Array.from(new Set(crmConnectors.flatMap(c => c.integrations))).map((integration: string) => (
                 <Badge key={integration} variant="outline" className="bg-white">
                   {integration}
                 </Badge>

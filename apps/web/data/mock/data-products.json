@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "name": "Vehicle Market Analytics",
+    "description": "Comprehensive market data and pricing analytics for automotive inventory management",
+    "category": "Market Data",
+    "provider_name": "AutoData Corp",
+    "price_monthly": 499.99,
+    "avg_rating": 4.9,
+    "review_count": 87,
+    "subscribers": 1234,
+    "data_points": 50000000,
+    "update_frequency": "Real-time",
+    "created_at": "2024-01-15T00:00:00Z",
+    "updated_at": "2024-01-20T00:00:00Z",
+    "is_featured": true,
+    "status": "active",
+    "sample_data": {
+      "vehicle_valuations": 15000000,
+      "market_trends": 2500000,
+      "pricing_history": 8000000
+    }
+  },
+  {
+    "id": 2,
+    "name": "Customer Demographics Database",
+    "description": "Detailed demographic and behavioral data for targeted marketing campaigns",
+    "category": "Customer Data",
+    "provider_name": "DemoGraphics Plus",
+    "price_monthly": 299.99,
+    "avg_rating": 4.6,
+    "review_count": 64,
+    "subscribers": 892,
+    "data_points": 25000000,
+    "update_frequency": "Weekly",
+    "created_at": "2024-01-10T00:00:00Z",
+    "updated_at": "2024-01-18T00:00:00Z",
+    "is_featured": false,
+    "status": "active",
+    "sample_data": {
+      "demographic_profiles": 12000000,
+      "purchase_behaviors": 8000000,
+      "geographic_data": 5000000
+    }
+  },
+  {
+    "id": 3,
+    "name": "Service History Intelligence",
+    "description": "Aggregated service and maintenance data across automotive industry",
+    "category": "Service Data",
+    "provider_name": "ServiceInsights LLC",
+    "price_monthly": 399.99,
+    "avg_rating": 4.7,
+    "review_count": 45,
+    "subscribers": 567,
+    "data_points": 18000000,
+    "update_frequency": "Daily",
+    "created_at": "2024-01-08T00:00:00Z",
+    "updated_at": "2024-01-16T00:00:00Z",
+    "is_featured": true,
+    "status": "active",
+    "sample_data": {
+      "service_records": 10000000,
+      "maintenance_schedules": 5000000,
+      "warranty_data": 3000000
+    }
+  },
+  {
+    "id": 4,
+    "name": "Competitive Pricing Feed",
+    "description": "Real-time competitive pricing data from dealerships nationwide",
+    "category": "Pricing Data",
+    "provider_name": "PriceWatch Analytics",
+    "price_monthly": 599.99,
+    "avg_rating": 4.8,
+    "review_count": 92,
+    "subscribers": 1567,
+    "data_points": 75000000,
+    "update_frequency": "Hourly",
+    "created_at": "2024-01-12T00:00:00Z",
+    "updated_at": "2024-01-21T00:00:00Z",
+    "is_featured": true,
+    "status": "active",
+    "sample_data": {
+      "vehicle_prices": 40000000,
+      "inventory_levels": 20000000,
+      "market_comparisons": 15000000
+    }
+  },
+  {
+    "id": 5,
+    "name": "Finance & Credit Analytics",
+    "description": "Credit scoring, loan performance, and financing trend data",
+    "category": "Finance Data",
+    "provider_name": "CreditFlow Data",
+    "price_monthly": 449.99,
+    "avg_rating": 4.5,
+    "review_count": 38,
+    "subscribers": 423,
+    "data_points": 12000000,
+    "update_frequency": "Daily",
+    "created_at": "2024-01-07T00:00:00Z",
+    "updated_at": "2024-01-17T00:00:00Z",
+    "is_featured": false,
+    "status": "active",
+    "sample_data": {
+      "credit_scores": 8000000,
+      "loan_performance": 3000000,
+      "financing_trends": 1000000
+    }
+  }
+]
