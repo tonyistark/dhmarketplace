@@ -185,18 +185,18 @@ const appsData: AppType[] = [
 const connectorsData: ConnectorType[] = [
   {
     "id": 1,
-    "name": "DMS-CRM Integration Bridge",
-    "description": "Seamlessly sync customer data between your DMS and CRM systems with real-time updates",
+    "name": "Reynolds & Reynolds DMS Connector",
+    "description": "Direct integration with Reynolds & Reynolds DMS for seamless data synchronization and workflow automation",
     "type": "rest-api",
-    "category": "Appraisal",
-    "creator_name": "AutoTech Solutions",
+    "category": "DMS Integration",
+    "creator_name": "Reynolds & Reynolds",
     "downloads": 245,
     "avg_rating": 4.8,
     "review_count": 23,
     "created_at": "2024-01-15T00:00:00Z",
     "updated_at": "2024-01-20T00:00:00Z",
     "is_public": true,
-    "integrations": ["Salesforce", "HubSpot", "Reynolds & Reynolds"],
+    "integrations": ["ERA", "POWER", "docuPAD"],
     "status": "active"
   }
 ];
@@ -204,63 +204,63 @@ const connectorsData: ConnectorType[] = [
 const myConnectorsData: MyConnectorType[] = [
   {
     "id": 1,
-    "name": "DMS-CRM Integration Bridge",
-    "description": "Seamlessly sync customer data between your DMS and CRM systems with real-time updates",
+    "name": "CDK Global DMS Bridge",
+    "description": "Seamlessly integrate CDK Global DMS with third-party applications for real-time data synchronization",
     "type": "rest-api",
     "is_public": true,
     "downloads": 45,
     "created_at": "2024-01-15",
     "status": "published",
-    "category": "Appraisal",
-    "integrations": ["Salesforce", "HubSpot", "Reynolds & Reynolds"]
+    "category": "DMS Integration",
+    "integrations": ["CDK Drive", "Fortellis", "ADP"]
   },
   {
     "id": 2,
-    "name": "CRM Lead Automation",
-    "description": "Automatically create and assign leads in your CRM from website inquiries and phone calls",
+    "name": "AutoTrader Inventory Sync",
+    "description": "Automatically sync vehicle inventory and pricing with AutoTrader listings in real-time",
     "type": "webhook",
     "is_public": true,
     "downloads": 32,
     "created_at": "2024-01-10",
     "status": "published",
-    "category": "Appraisal",
-    "integrations": ["Pipedrive", "Zoho CRM", "Microsoft Dynamics"]
+    "category": "Inventory",
+    "integrations": ["AutoTrader", "Cars.com", "CarGurus"]
   },
   {
     "id": 3,
-    "name": "Service CRM Connector",
-    "description": "Connect service appointments and customer history between DMS and CRM platforms",
+    "name": "Tekion Service Connector",
+    "description": "Connect service appointments and customer history between Tekion DMS and service platforms",
     "type": "database",
     "is_public": false,
     "downloads": 0,
     "created_at": "2024-01-05",
     "status": "draft",
-    "category": "Appraisal",
-    "integrations": ["ServiceTitan", "AutoVitals", "Tekion"]
+    "category": "Service",
+    "integrations": ["Tekion", "AutoVitals", "Mitchell1"]
   },
   {
     "id": 4,
-    "name": "Multi-CRM Data Sync",
-    "description": "Advanced connector for syncing customer data across multiple CRM systems simultaneously",
+    "name": "DealerSocket CRM Integration",
+    "description": "Advanced connector for syncing customer data between DealerSocket CRM and multiple platforms",
     "type": "rest-api",
     "is_public": false,
     "downloads": 0,
     "created_at": "2024-01-02",
     "status": "testing",
-    "category": "Appraisal",
-    "integrations": ["Salesforce", "HubSpot", "Pipedrive", "Zoho CRM"]
+    "category": "CRM",
+    "integrations": ["DealerSocket", "VinSolutions", "Eleads"]
   },
   {
     "id": 5,
-    "name": "Inventory Feed Processor",
-    "description": "Processes and formats inventory data for third-party listing sites",
+    "name": "vAuto Inventory Manager",
+    "description": "Processes and optimizes inventory data for vAuto pricing and market analysis tools",
     "type": "webhook",
     "is_public": false,
     "downloads": 0,
     "created_at": "2024-01-08",
     "status": "draft",
     "category": "Inventory",
-    "integrations": ["AutoTrader", "Cars.com", "CarGurus"]
+    "integrations": ["vAuto", "Manheim", "ADESA"]
   }
 ];
 
